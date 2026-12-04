@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - Pressing Back on the Bluetooth pairing screen closed the app instead of returning to Settings
 - Bluetooth pairing screen now shows the actual device name to select (`HID <name>`) instead of `HID-[name]`
+- In USB output mode, pressing OK on Byte Delimiter opened the Bluetooth pairing screen
 
 ---
 

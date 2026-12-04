@@ -252,8 +252,17 @@ static void flipper_wedge_scene_settings_set_output(VariableItem* item) {
     }
 }
 
+// Whether "Pair Bluetooth..." is in the list, which on_enter decides by output mode
+static bool settings_bt_pair_listed = false;
+
 static void flipper_wedge_scene_settings_item_callback(void* context, uint32_t index) {
     FlipperWedge* app = context;
+    // The list passes the item's position, not its SettingsIndex. Without the
+    // Bluetooth item, every later item sits one position earlier, so map the
+    // position back; otherwise OK on Byte Delimiter would open Bluetooth pairing.
+    if(!settings_bt_pair_listed && index >= SettingsIndexBtPair) {
+        index++;
+    }
     view_dispatcher_send_custom_event(app->view_dispatcher, index);
 }
 
@@ -301,7 +310,8 @@ void flipper_wedge_scene_settings_on_enter(void* context) {
     bool switching_from_ble = (app->output_switch_pending && app->output_mode == FlipperWedgeOutputBle);
 
     // Only show if in BLE mode or switching TO BLE (not FROM BLE)
-    if((currently_ble || switching_to_ble) && !switching_from_ble) {
+    settings_bt_pair_listed = (currently_ble || switching_to_ble) && !switching_from_ble;
+    if(settings_bt_pair_listed) {
         const char* bt_status;
 
         // Determine status based on state
