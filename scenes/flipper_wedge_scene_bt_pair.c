@@ -31,6 +31,10 @@ static void flipper_wedge_scene_bt_pair_rebuild_widget(FlipperWedge* app, Widget
         AlignTop,
         FontSecondary,
         "   on your device");
+    // The HID profile advertises as "HID <flipper name>"
+    char select_text[40];
+    snprintf(
+        select_text, sizeof(select_text), "2. Select 'HID %s'", furi_hal_version_get_name_ptr());
     widget_add_string_element(
         widget,
         4,
@@ -38,7 +42,7 @@ static void flipper_wedge_scene_bt_pair_rebuild_widget(FlipperWedge* app, Widget
         AlignLeft,
         AlignTop,
         FontSecondary,
-        "2. Select 'HID-[name]'");
+        select_text);
 
     // Connection status
     bool bt_connected = flipper_wedge_hid_is_bt_connected(flipper_wedge_get_hid(app));
