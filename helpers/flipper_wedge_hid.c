@@ -35,6 +35,7 @@ static void flipper_wedge_hid_bt_status_callback(BtStatus status, void* context)
     instance->bt_connected = connected;
 
     FURI_LOG_I(TAG, "BT status: %d (prev=%d, new=%d)", status, prev_connected, connected);
+    flipper_wedge_debug_log(TAG, "BT status: %d (prev=%d, new=%d)", status, prev_connected, connected);
 
     if(instance->connection_callback) {
         bool usb_connected = flipper_wedge_hid_is_usb_connected(instance);
