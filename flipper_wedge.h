@@ -103,6 +103,7 @@ typedef struct {
     NumberInput* number_input;
     int32_t current_number;
     TextInput* text_input;
+    Widget* widget; // Bluetooth pairing screen
     char text_store[FLIPPER_WEDGE_TEXT_STORE_COUNT][FLIPPER_WEDGE_TEXT_STORE_SIZE + 1];
 
     // HID module (managed by worker thread)

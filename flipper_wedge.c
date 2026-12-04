@@ -139,6 +139,12 @@ FlipperWedge* flipper_wedge_app_alloc() {
         FlipperWedgeViewIdNumberInput,
         number_input_get_view(app->number_input));
 
+    // Registered for the app's lifetime: removing the view that is on screen
+    // makes the view dispatcher stop, which closes the app
+    app->widget = widget_alloc();
+    view_dispatcher_add_view(
+        app->view_dispatcher, FlipperWedgeViewIdBtPair, widget_get_view(app->widget));
+
     //End Scene Additions
 
     return app;
@@ -260,6 +266,9 @@ void flipper_wedge_app_free(FlipperWedge* app) {
 
     view_dispatcher_remove_view(app->view_dispatcher, FlipperWedgeViewIdTextInput);
     text_input_free(app->text_input);
+
+    view_dispatcher_remove_view(app->view_dispatcher, FlipperWedgeViewIdBtPair);
+    widget_free(app->widget);
 
     view_dispatcher_free(app->view_dispatcher);
 
