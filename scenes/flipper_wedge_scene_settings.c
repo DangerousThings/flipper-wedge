@@ -1,5 +1,6 @@
 #include "../flipper_wedge.h"
 #include "../helpers/flipper_wedge_keyboard_layout.h"
+#include "../helpers/flipper_wedge_speaker.h"
 #include <lib/toolbox/value_index.h>
 #include <notification/notification_messages.h>
 
@@ -11,6 +12,7 @@ enum SettingsIndex {
     SettingsIndexAppendEnter,
     SettingsIndexModeStartup,
     SettingsIndexVibration,
+    SettingsIndexSound,
     SettingsIndexNdefMaxLen,
     SettingsIndexLogToSd,
     SettingsIndexKeyboardLayout,
@@ -138,6 +140,16 @@ static void flipper_wedge_scene_settings_set_vibration(VariableItem* item) {
 
     variable_item_set_current_value_text(item, vibration_text[index]);
     app->vibration_level = (FlipperWedgeVibration)index;
+    flipper_wedge_save_settings(app);  // Save immediately to persist across app restarts
+}
+
+static void flipper_wedge_scene_settings_set_sound(VariableItem* item) {
+    FlipperWedge* app = variable_item_get_context(item);
+    uint8_t index = variable_item_get_current_value_index(item);
+
+    variable_item_set_current_value_text(item, on_off_text[index]);
+    app->sound_enabled = (index == 1);
+    flipper_wedge_play_scan_sound(app);  // Preview the beep when turned on
     flipper_wedge_save_settings(app);  // Save immediately to persist across app restarts
 }
 
@@ -357,6 +369,16 @@ void flipper_wedge_scene_settings_on_enter(void* context) {
         app);
     variable_item_set_current_value_index(item, app->vibration_level);
     variable_item_set_current_value_text(item, vibration_text[app->vibration_level]);
+
+    // Sound toggle (beep on successful scan)
+    item = variable_item_list_add(
+        app->variable_item_list,
+        "Sound:",
+        2,
+        flipper_wedge_scene_settings_set_sound,
+        app);
+    variable_item_set_current_value_index(item, app->sound_enabled ? 1 : 0);
+    variable_item_set_current_value_text(item, on_off_text[app->sound_enabled ? 1 : 0]);
 
     // NDEF max length selector
     item = variable_item_list_add(

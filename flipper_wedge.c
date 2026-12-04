@@ -70,6 +70,7 @@ FlipperWedge* flipper_wedge_app_alloc() {
     app->delimiter[0] = '\0';  // Empty delimiter by default
     app->append_enter = true;
     app->vibration_level = FlipperWedgeVibrationMedium;  // Default: Medium vibration
+    app->sound_enabled = false;  // Default: silent, as before the setting existed
     app->ndef_max_len = FlipperWedgeNdefMaxLen250;  // Default: 250 char limit (fast typing)
     app->log_to_sd = false;  // Default: Logging disabled for privacy/performance
     app->restart_pending = false;  // Deprecated field, no longer used

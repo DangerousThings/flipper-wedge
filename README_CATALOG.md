@@ -34,6 +34,7 @@ A Flipper Zero application that transforms your device into a contactless tag-to
 - Output Mode: Switch between USB and Bluetooth HID
 - NDEF Max Length: Limit NDEF text output (250/500/1000 chars)
 - Vibration Level: Haptic feedback intensity
+- Sound: Optional beep on each successful scan
 - Scan Logging: Optional logging to SD card
 
 ## Installation

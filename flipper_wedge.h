@@ -137,6 +137,7 @@ typedef struct {
     char delimiter[FLIPPER_WEDGE_DELIMITER_MAX_LEN];
     bool append_enter;
     FlipperWedgeVibration vibration_level;
+    bool sound_enabled;    // Beep on successful scan
     FlipperWedgeNdefMaxLen ndef_max_len;  // Maximum NDEF text length to type
     bool log_to_sd;        // Log scanned UIDs to SD card
     bool restart_pending;  // True if output mode changed and restart is required

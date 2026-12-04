@@ -3,6 +3,7 @@
 #include "../views/flipper_wedge_startscreen.h"
 #include "../helpers/flipper_wedge_haptic.h"
 #include "../helpers/flipper_wedge_led.h"
+#include "../helpers/flipper_wedge_speaker.h"
 
 // Forward declaration of view model (defined in view's .c file)
 typedef struct {
@@ -57,6 +58,7 @@ static void flipper_wedge_scene_startscreen_display_timer_callback(void* context
             // For success, show "Sent" with vibration feedback
             flipper_wedge_startscreen_set_display_state(app->flipper_wedge_startscreen, FlipperWedgeDisplayStateSent);
             flipper_wedge_startscreen_set_status_text(app->flipper_wedge_startscreen, "Sent");
+            flipper_wedge_play_scan_sound(app);  // Beep if enabled (non-blocking)
             flipper_wedge_play_happy_bump(app);  // Vibrate when "Sent" is displayed
             furi_timer_start(app->display_timer, furi_ms_to_ticks(200));
         }

@@ -111,6 +111,11 @@ void flipper_wedge_save_settings(void* context) {
             }
         }
     }
+    // Written last so files from before this setting still read sequentially
+    if(!flipper_format_write_bool(fff_file, FLIPPER_WEDGE_SETTINGS_KEY_SOUND, &app->sound_enabled, 1)) {
+        FURI_LOG_E(TAG, "Failed to write sound_enabled");
+        save_success = false;
+    }
 
     if(!flipper_format_rewind(fff_file)) {
         FURI_LOG_E(TAG, "Rewind error");
@@ -313,6 +318,11 @@ void flipper_wedge_read_settings(void* context) {
             }
         }
     }
+
+    // Read sound setting (default OFF). Rewind first: the key is optional and
+    // reads only search forward, so earlier keys must not affect finding it.
+    flipper_format_rewind(fff_file);
+    flipper_format_read_bool(fff_file, FLIPPER_WEDGE_SETTINGS_KEY_SOUND, &app->sound_enabled, 1);
 
     flipper_format_rewind(fff_file);
 

@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Sound setting** - optional sound on each successful scan (Settings → Sound), the same chime the built-in NFC app plays on a successful read
+  - Off by default, so existing setups stay silent
+  - Plays alongside the vibration when "Sent" appears; turning it on plays a preview
+  - Uses the Flipper's notification service, so it follows the system Volume and Stealth Mode
 - **Forget Bluetooth pairing** - "Forget" button on the Bluetooth pairing screen
   - Clears Wedge's stored Bluetooth pairings and starts advertising again
   - Recovers from a damaged pairing where the computer reconnects but receives no keystrokes

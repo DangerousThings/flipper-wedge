@@ -184,6 +184,7 @@ static void setting_callback(VariableItem* item) {
 - `vibration_level` (uint32)
 - `ndef_max_len` (uint32)
 - `log_to_sd` (bool)
+- `sound_enabled` (bool, written last and read after a rewind so older files still load)
 
 **Adding a New Setting** - Required Steps:
 
