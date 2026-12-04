@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Forget Bluetooth pairing** - "Forget" button on the Bluetooth pairing screen
+  - Clears Wedge's stored Bluetooth pairings and starts advertising again
+  - Recovers from a damaged pairing where the computer reconnects but receives no keystrokes
+  - Only available in Bluetooth output mode, so it never touches the Flipper's other pairings
+
 ### Fixed
 - Pressing Back on the Bluetooth pairing screen closed the app instead of returning to Settings
 - Bluetooth pairing screen now shows the actual device name to select (`HID <name>`) instead of `HID-[name]`
