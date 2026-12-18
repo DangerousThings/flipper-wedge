@@ -20,6 +20,9 @@ typedef enum {
 
     // Settings
     FlipperWedgeCustomEventOpenSettings,
+
+    // Bluetooth pairing
+    FlipperWedgeCustomEventBtForgetPairing,
 } FlipperWedgeCustomEvent;
 
 enum FlipperWedgeCustomEventType {

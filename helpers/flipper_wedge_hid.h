@@ -79,6 +79,22 @@ bool flipper_wedge_hid_is_usb_connected(FlipperWedgeHid* instance);
  */
 bool flipper_wedge_hid_is_bt_connected(FlipperWedgeHid* instance);
 
+/** Forget all Bluetooth pairings stored for Flipper Wedge
+ *
+ * Disconnects, erases Wedge's bonding keys, and starts advertising again
+ * so a host can pair from scratch. Use when a host stays connected but
+ * stops receiving keystrokes, which a damaged pairing can cause.
+ * Hosts must also remove the device on their side before re-pairing.
+ *
+ * Does nothing unless BLE HID is initialized: only then is Wedge's own key
+ * storage active, and otherwise this would erase the default profile's
+ * pairings (such as the phone app's).
+ *
+ * @param instance FlipperWedgeHid instance
+ * @return true if pairings were forgotten
+ */
+bool flipper_wedge_hid_forget_ble_pairing(FlipperWedgeHid* instance);
+
 /** Check if any HID connection is available
  *
  * @param instance FlipperWedgeHid instance

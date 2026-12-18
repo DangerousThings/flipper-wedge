@@ -36,6 +36,7 @@ A Flipper Zero application that transforms your device into a contactless tag-to
 - **Keyboard Layout**: Support for international keyboards (AZERTY, QWERTZ, Dvorak, etc.)
 - **NDEF Max Length**: Limit NDEF text output (250/500/1000 chars)
 - **Vibration Level**: Haptic feedback intensity
+- **Sound**: Optional beep on each successful scan
 - **Scan Logging**: Optional logging to SD card
 
 ## Installation
@@ -90,6 +91,7 @@ Access **Settings** from the main menu to configure:
 - **Output Mode**: USB or Bluetooth HID (switches dynamically, no restart needed)
 - **NDEF Max Length**: Limit for NDEF text output (250, 500, or 1000 chars)
 - **Vibration Level**: Haptic feedback intensity (Off, Low, Medium, High)
+- **Sound**: Beep on each successful scan (Off by default; follows the Flipper's Volume and Stealth Mode settings)
 - **Mode Startup**: Remember last mode or always use a default
 - **Scan Logging**: Enable logging scans to SD card
 

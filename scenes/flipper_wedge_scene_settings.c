@@ -1,5 +1,6 @@
 #include "../flipper_wedge.h"
 #include "../helpers/flipper_wedge_keyboard_layout.h"
+#include "../helpers/flipper_wedge_speaker.h"
 #include <lib/toolbox/value_index.h>
 #include <notification/notification_messages.h>
 
@@ -11,6 +12,7 @@ enum SettingsIndex {
     SettingsIndexAppendEnter,
     SettingsIndexModeStartup,
     SettingsIndexVibration,
+    SettingsIndexSound,
     SettingsIndexNdefMaxLen,
     SettingsIndexLogToSd,
     SettingsIndexKeyboardLayout,
@@ -141,6 +143,16 @@ static void flipper_wedge_scene_settings_set_vibration(VariableItem* item) {
     flipper_wedge_save_settings(app);  // Save immediately to persist across app restarts
 }
 
+static void flipper_wedge_scene_settings_set_sound(VariableItem* item) {
+    FlipperWedge* app = variable_item_get_context(item);
+    uint8_t index = variable_item_get_current_value_index(item);
+
+    variable_item_set_current_value_text(item, on_off_text[index]);
+    app->sound_enabled = (index == 1);
+    flipper_wedge_play_scan_sound(app);  // Preview the beep when turned on
+    flipper_wedge_save_settings(app);  // Save immediately to persist across app restarts
+}
+
 static void flipper_wedge_scene_settings_set_ndef_max_len(VariableItem* item) {
     FlipperWedge* app = variable_item_get_context(item);
     uint8_t index = variable_item_get_current_value_index(item);
@@ -240,8 +252,17 @@ static void flipper_wedge_scene_settings_set_output(VariableItem* item) {
     }
 }
 
+// Whether "Pair Bluetooth..." is in the list, which on_enter decides by output mode
+static bool settings_bt_pair_listed = false;
+
 static void flipper_wedge_scene_settings_item_callback(void* context, uint32_t index) {
     FlipperWedge* app = context;
+    // The list passes the item's position, not its SettingsIndex. Without the
+    // Bluetooth item, every later item sits one position earlier, so map the
+    // position back; otherwise OK on Byte Delimiter would open Bluetooth pairing.
+    if(!settings_bt_pair_listed && index >= SettingsIndexBtPair) {
+        index++;
+    }
     view_dispatcher_send_custom_event(app->view_dispatcher, index);
 }
 
@@ -289,7 +310,8 @@ void flipper_wedge_scene_settings_on_enter(void* context) {
     bool switching_from_ble = (app->output_switch_pending && app->output_mode == FlipperWedgeOutputBle);
 
     // Only show if in BLE mode or switching TO BLE (not FROM BLE)
-    if((currently_ble || switching_to_ble) && !switching_from_ble) {
+    settings_bt_pair_listed = (currently_ble || switching_to_ble) && !switching_from_ble;
+    if(settings_bt_pair_listed) {
         const char* bt_status;
 
         // Determine status based on state
@@ -357,6 +379,16 @@ void flipper_wedge_scene_settings_on_enter(void* context) {
         app);
     variable_item_set_current_value_index(item, app->vibration_level);
     variable_item_set_current_value_text(item, vibration_text[app->vibration_level]);
+
+    // Sound toggle (beep on successful scan)
+    item = variable_item_list_add(
+        app->variable_item_list,
+        "Sound:",
+        2,
+        flipper_wedge_scene_settings_set_sound,
+        app);
+    variable_item_set_current_value_index(item, app->sound_enabled ? 1 : 0);
+    variable_item_set_current_value_text(item, on_off_text[app->sound_enabled ? 1 : 0]);
 
     // NDEF max length selector
     item = variable_item_list_add(

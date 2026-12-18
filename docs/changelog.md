@@ -5,6 +5,28 @@ All notable changes to the Flipper Wedge project will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- **Sound setting** - optional sound on each successful scan (Settings → Sound), the same chime the built-in NFC app plays on a successful read
+  - Off by default, so existing setups stay silent
+  - Plays alongside the vibration when "Sent" appears; turning it on plays a preview
+  - Uses the Flipper's notification service, so it follows the system Volume and Stealth Mode
+- **Forget Bluetooth pairing** - "Forget" button on the Bluetooth pairing screen
+  - Clears Wedge's stored Bluetooth pairings and starts advertising again
+  - Recovers from a damaged pairing where the computer reconnects but receives no keystrokes
+  - Only available in Bluetooth output mode, so it never touches the Flipper's other pairings
+
+### Changed
+- Bluetooth connection changes are written to the SD card debug log (`debug.log`)
+
+### Fixed
+- Pressing Back on the Bluetooth pairing screen closed the app instead of returning to Settings
+- Bluetooth pairing screen now shows the actual device name to select (`HID <name>`) instead of `HID-[name]`
+- In USB output mode, pressing OK on Byte Delimiter opened the Bluetooth pairing screen
+
+---
+
 ## [1.1] - 2025-02-04
 
 ### Added

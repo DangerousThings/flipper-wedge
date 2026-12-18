@@ -35,6 +35,7 @@ static void flipper_wedge_hid_bt_status_callback(BtStatus status, void* context)
     instance->bt_connected = connected;
 
     FURI_LOG_I(TAG, "BT status: %d (prev=%d, new=%d)", status, prev_connected, connected);
+    flipper_wedge_debug_log(TAG, "BT status: %d (prev=%d, new=%d)", status, prev_connected, connected);
 
     if(instance->connection_callback) {
         bool usb_connected = flipper_wedge_hid_is_usb_connected(instance);
@@ -222,6 +223,28 @@ void flipper_wedge_hid_deinit_ble(FlipperWedgeHid* instance) {
         bool usb_connected = flipper_wedge_hid_is_usb_connected(instance);
         instance->connection_callback(usb_connected, false, instance->connection_callback_context);
     }
+}
+
+bool flipper_wedge_hid_forget_ble_pairing(FlipperWedgeHid* instance) {
+    furi_assert(instance);
+
+    if(!instance->bt_initialized || !instance->bt) {
+        FURI_LOG_W(TAG, "Forget pairing: BLE HID not initialized");
+        return false;
+    }
+
+    FURI_LOG_I(TAG, "Forgetting BLE pairings");
+    flipper_wedge_debug_log(TAG, "Forgetting BLE pairings");
+
+    // Same sequence as the firmware's Bluetooth Remote app (bt_hid_remove_pairing)
+    bt_disconnect(instance->bt);
+    furi_delay_ms(200); // Wait for 2nd core to update NVM storage
+    furi_hal_bt_stop_advertising();
+    bt_forget_bonded_devices(instance->bt);
+    furi_hal_bt_start_advertising();
+
+    flipper_wedge_debug_log(TAG, "BLE pairings forgotten, advertising again");
+    return true;
 }
 
 void flipper_wedge_hid_set_connection_callback(

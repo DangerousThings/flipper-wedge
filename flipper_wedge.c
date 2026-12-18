@@ -70,6 +70,7 @@ FlipperWedge* flipper_wedge_app_alloc() {
     app->delimiter[0] = '\0';  // Empty delimiter by default
     app->append_enter = true;
     app->vibration_level = FlipperWedgeVibrationMedium;  // Default: Medium vibration
+    app->sound_enabled = false;  // Default: silent, as before the setting existed
     app->ndef_max_len = FlipperWedgeNdefMaxLen250;  // Default: 250 char limit (fast typing)
     app->log_to_sd = false;  // Default: Logging disabled for privacy/performance
     app->restart_pending = false;  // Deprecated field, no longer used
@@ -138,6 +139,12 @@ FlipperWedge* flipper_wedge_app_alloc() {
         app->view_dispatcher,
         FlipperWedgeViewIdNumberInput,
         number_input_get_view(app->number_input));
+
+    // Registered for the app's lifetime: removing the view that is on screen
+    // makes the view dispatcher stop, which closes the app
+    app->widget = widget_alloc();
+    view_dispatcher_add_view(
+        app->view_dispatcher, FlipperWedgeViewIdBtPair, widget_get_view(app->widget));
 
     //End Scene Additions
 
@@ -260,6 +267,9 @@ void flipper_wedge_app_free(FlipperWedge* app) {
 
     view_dispatcher_remove_view(app->view_dispatcher, FlipperWedgeViewIdTextInput);
     text_input_free(app->text_input);
+
+    view_dispatcher_remove_view(app->view_dispatcher, FlipperWedgeViewIdBtPair);
+    widget_free(app->widget);
 
     view_dispatcher_free(app->view_dispatcher);
 

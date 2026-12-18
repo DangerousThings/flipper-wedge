@@ -26,6 +26,7 @@
 #define FLIPPER_WEDGE_SETTINGS_KEY_LOG_TO_SD "LogToSd"
 #define FLIPPER_WEDGE_SETTINGS_KEY_LAYOUT_TYPE "LayoutType"
 #define FLIPPER_WEDGE_SETTINGS_KEY_LAYOUT_FILE "LayoutFile"
+#define FLIPPER_WEDGE_SETTINGS_KEY_SOUND "Sound"
 
 void flipper_wedge_save_settings(void* context);
 void flipper_wedge_read_settings(void* context);

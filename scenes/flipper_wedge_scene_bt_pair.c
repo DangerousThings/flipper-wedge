@@ -1,9 +1,16 @@
 #include "../flipper_wedge.h"
 #include <gui/elements.h>
 
-typedef struct {
-    Widget* widget;
-} BtPairSceneContext;
+static void flipper_wedge_scene_bt_pair_button_callback(
+    GuiButtonType result,
+    InputType type,
+    void* context) {
+    FlipperWedge* app = context;
+    if(result == GuiButtonTypeLeft && type == InputTypeShort) {
+        view_dispatcher_send_custom_event(
+            app->view_dispatcher, FlipperWedgeCustomEventBtForgetPairing);
+    }
+}
 
 static void flipper_wedge_scene_bt_pair_rebuild_widget(FlipperWedge* app, Widget* widget) {
     widget_reset(widget);
@@ -12,7 +19,7 @@ static void flipper_wedge_scene_bt_pair_rebuild_widget(FlipperWedge* app, Widget
     widget_add_string_element(
         widget,
         64,
-        4,
+        2,
         AlignCenter,
         AlignTop,
         FontPrimary,
@@ -22,7 +29,7 @@ static void flipper_wedge_scene_bt_pair_rebuild_widget(FlipperWedge* app, Widget
     widget_add_string_element(
         widget,
         4,
-        18,
+        15,
         AlignLeft,
         AlignTop,
         FontSecondary,
@@ -30,41 +37,73 @@ static void flipper_wedge_scene_bt_pair_rebuild_widget(FlipperWedge* app, Widget
     widget_add_string_element(
         widget,
         4,
-        28,
+        24,
         AlignLeft,
         AlignTop,
         FontSecondary,
         "   on your device");
+
+    // The HID profile advertises as "HID <flipper name>"
+    char select_text[40];
+    snprintf(
+        select_text, sizeof(select_text), "2. Select 'HID %s'", furi_hal_version_get_name_ptr());
     widget_add_string_element(
         widget,
         4,
-        38,
+        33,
         AlignLeft,
         AlignTop,
         FontSecondary,
-        "2. Select 'HID-[name]'");
+        select_text);
 
     // Connection status
     bool bt_connected = flipper_wedge_hid_is_bt_connected(flipper_wedge_get_hid(app));
-    if(bt_connected) {
-        widget_add_string_element(
-            widget,
-            4,
-            52,
-            AlignLeft,
-            AlignTop,
-            FontSecondary,
-            "Status: Connected!");
-    } else {
-        widget_add_string_element(
-            widget,
-            4,
-            52,
-            AlignLeft,
-            AlignTop,
-            FontSecondary,
-            "Status: Waiting...");
-    }
+    widget_add_string_element(
+        widget,
+        4,
+        42,
+        AlignLeft,
+        AlignTop,
+        FontSecondary,
+        bt_connected ? "Status: Connected!" : "Status: Waiting...");
+
+    // Forget stored pairings (recovery when a host connects but receives nothing)
+    widget_add_button_element(
+        widget, GuiButtonTypeLeft, "Forget", flipper_wedge_scene_bt_pair_button_callback, app);
+}
+
+static void flipper_wedge_scene_bt_pair_forget(FlipperWedge* app) {
+    DialogMessage* message = dialog_message_alloc();
+    dialog_message_set_header(message, "Forget Pairing?", 64, 0, AlignCenter, AlignTop);
+    dialog_message_set_text(
+        message,
+        "Also remove this Flipper\nfrom your computer's\nBluetooth settings.",
+        64,
+        14,
+        AlignCenter,
+        AlignTop);
+    dialog_message_set_buttons(message, "Cancel", NULL, "Forget");
+    DialogMessageButton result = dialog_message_show(app->dialogs, message);
+    dialog_message_free(message);
+
+    if(result != DialogMessageButtonRight) return;
+
+    bool forgotten = flipper_wedge_hid_forget_ble_pairing(flipper_wedge_get_hid(app));
+
+    message = dialog_message_alloc();
+    dialog_message_set_header(
+        message, forgotten ? "Pairing Forgotten" : "Not Forgotten", 64, 0, AlignCenter, AlignTop);
+    dialog_message_set_text(
+        message,
+        forgotten ? "Pair again from your\ncomputer's Bluetooth\nsettings." :
+                    "Bluetooth output is\nnot active.",
+        64,
+        14,
+        AlignCenter,
+        AlignTop);
+    dialog_message_set_buttons(message, NULL, "OK", NULL);
+    dialog_message_show(app->dialogs, message);
+    dialog_message_free(message);
 }
 
 void flipper_wedge_scene_bt_pair_on_enter(void* context) {
@@ -73,40 +112,21 @@ void flipper_wedge_scene_bt_pair_on_enter(void* context) {
     // Keep display backlight on while pairing
     notification_message(app->notification, &sequence_display_backlight_enforce_on);
 
-    // Allocate scene context
-    BtPairSceneContext* scene_ctx = malloc(sizeof(BtPairSceneContext));
-    scene_ctx->widget = widget_alloc();
-
-    // Build initial widget content
-    flipper_wedge_scene_bt_pair_rebuild_widget(app, scene_ctx->widget);
-
-    // Add view and switch to it
-    view_dispatcher_add_view(
-        app->view_dispatcher,
-        FlipperWedgeViewIdBtPair,
-        widget_get_view(scene_ctx->widget));
+    flipper_wedge_scene_bt_pair_rebuild_widget(app, app->widget);
     view_dispatcher_switch_to_view(app->view_dispatcher, FlipperWedgeViewIdBtPair);
-
-    // Store scene context
-    scene_manager_set_scene_state(
-        app->scene_manager,
-        FlipperWedgeSceneBtPair,
-        (uint32_t)scene_ctx);
 }
 
 bool flipper_wedge_scene_bt_pair_on_event(void* context, SceneManagerEvent event) {
     FlipperWedge* app = context;
     bool consumed = false;
 
-    if(event.type == SceneManagerEventTypeTick) {
+    if(event.type == SceneManagerEventTypeCustom &&
+       event.event == FlipperWedgeCustomEventBtForgetPairing) {
+        flipper_wedge_scene_bt_pair_forget(app);
+        consumed = true;
+    } else if(event.type == SceneManagerEventTypeTick) {
         // Update widget on tick to show connection status changes
-        BtPairSceneContext* scene_ctx = (BtPairSceneContext*)scene_manager_get_scene_state(
-            app->scene_manager,
-            FlipperWedgeSceneBtPair);
-
-        if(scene_ctx && scene_ctx->widget) {
-            flipper_wedge_scene_bt_pair_rebuild_widget(app, scene_ctx->widget);
-        }
+        flipper_wedge_scene_bt_pair_rebuild_widget(app, app->widget);
         consumed = true;
     }
 
@@ -116,20 +136,8 @@ bool flipper_wedge_scene_bt_pair_on_event(void* context, SceneManagerEvent event
 void flipper_wedge_scene_bt_pair_on_exit(void* context) {
     FlipperWedge* app = context;
 
-    // Retrieve scene context
-    BtPairSceneContext* scene_ctx = (BtPairSceneContext*)scene_manager_get_scene_state(
-        app->scene_manager,
-        FlipperWedgeSceneBtPair);
-
-    if(scene_ctx) {
-        if(scene_ctx->widget) {
-            view_dispatcher_remove_view(app->view_dispatcher, FlipperWedgeViewIdBtPair);
-            widget_free(scene_ctx->widget);
-        }
-        free(scene_ctx);
-    }
-
-    scene_manager_set_scene_state(app->scene_manager, FlipperWedgeSceneBtPair, 0);
+    // Only clear the widget: its view stays registered until the app exits
+    widget_reset(app->widget);
 
     // Return backlight to auto mode
     notification_message(app->notification, &sequence_display_backlight_enforce_auto);
